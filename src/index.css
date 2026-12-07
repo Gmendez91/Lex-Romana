@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --roman-green: #17251F;
+  --roman-burgundy: #392322;
+  --roman-gold: #C1A36A;
+  --roman-parchment: #E9E0CF;
+  --roman-ivory: #F5F1E8;
+  --roman-ink: #17251F;
+  --roman-muted: #524B44;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    font-family: 'Times New Roman', Times, Georgia, serif;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--roman-ivory);
+    color: var(--roman-ink);
+    font-family: 'Times New Roman', Times, Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Times New Roman', Times, Georgia, serif;
+    text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  a,
+  label,
+  table,
+  th,
+  td {
+    font-family: 'Times New Roman', Times, Georgia, serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.roman-hairline {
+  border-color: rgba(193, 163, 106, 0.35);
+}
+
+.roman-double-rule {
+  border-top: 1px solid rgba(193, 163, 106, 0.55);
+  border-bottom: 1px solid rgba(193, 163, 106, 0.25);
+  height: 5px;
+}
+
+/* Deter unauthorized printing of protected reader view */
+@media print {
+  .protected-reader-surface {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
