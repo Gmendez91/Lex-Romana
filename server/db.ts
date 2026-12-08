@@ -1,16 +1,35 @@
-import Database from 'better-sqlite3';
+import type BetterSqlite3 from 'better-sqlite3';
+import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-fs.mkdirSync(DATA_DIR, { recursive: true });
+const require = createRequire(import.meta.url);
+let _db: BetterSqlite3.Database | null = null;
 
-const DB_PATH = path.join(DATA_DIR, 'lex_romana.db');
-export const db = new Database(DB_PATH);
+function getDb(): BetterSqlite3.Database {
+  if (_db) return _db;
+  const DATA_DIR = process.env.VERCEL
+    ? path.join('/tmp', 'lex_romana_data')
+    : path.resolve(process.cwd(), 'data');
+  fs.mkdirSync(DATA_DIR, { recursive: true });
 
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+  const DB_PATH = path.join(DATA_DIR, 'lex_romana.db');
+  const Database = require('better-sqlite3') as typeof BetterSqlite3;
+  const instance = new Database(DB_PATH);
+  instance.pragma('journal_mode = WAL');
+  instance.pragma('foreign_keys = ON');
+  _db = instance;
+  return _db;
+}
+
+export const db: BetterSqlite3.Database = new Proxy({} as BetterSqlite3.Database, {
+  get(_target, prop) {
+    const instance = getDb();
+    const value = Reflect.get(instance, prop, instance);
+    return typeof value === 'function' ? value.bind(instance) : value;
+  },
+});
 
 export function initDatabase(): void {
   db.exec(`

@@ -3,7 +3,6 @@ import multer from 'multer';
 import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { createServer as createViteServer } from 'vite';
 import { db, initDatabase, slugify } from './server/db.ts';
 import {
   attachOptionalAuth,
@@ -44,10 +43,13 @@ import {
 } from './server/supabaseStore.ts';
 import { fetchOfficialYouTubeVideos } from './server/youtube.ts';
 
-initDatabase();
 if (getSupabaseStatus().configured) {
+  if (!process.env.VERCEL) {
+    initDatabase();
+  }
   void syncEnvSuperadminSupabase();
 } else {
+  initDatabase();
   syncEnvSuperadmin();
 }
 
@@ -2442,6 +2444,7 @@ app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -2460,4 +2463,9 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  void startServer();
+}
+
+export { app };
+export default app;

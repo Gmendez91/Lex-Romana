@@ -62,6 +62,20 @@ function mapPub(row: SupaPubRow, includeFullSummary = false) {
 
 let lastSupabaseSyncError: string | null = null;
 
+async function findAuthUserByEmail(
+  admin: NonNullable<ReturnType<typeof getSupabaseAdmin>>,
+  email: string
+): Promise<string | null> {
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error || !data?.users?.length) break;
+    const match = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (match) return match.id;
+    if (data.users.length < 200) break;
+  }
+  return null;
+}
+
 export async function syncEnvSuperadminSupabase(): Promise<void> {
   const admin = getSupabaseAdmin();
   if (!admin) return;
@@ -104,7 +118,7 @@ export async function syncEnvSuperadminSupabase(): Promise<void> {
     .eq('email', email)
     .maybeSingle();
 
-  let userId = existingProfile?.id;
+  let userId = existingProfile?.id || null;
   if (!userId) {
     const { data: created, error } = await admin.auth.admin.createUser({
       email,
@@ -112,11 +126,27 @@ export async function syncEnvSuperadminSupabase(): Promise<void> {
       email_confirm: true,
       user_metadata: { full_name: 'Superadministrador' },
     });
-    if (error || !created.user) {
+    if (created?.user) {
+      userId = created.user.id;
+    } else if (error?.message?.toLowerCase().includes('already')) {
+      userId = await findAuthUserByEmail(admin, email);
+      if (userId) {
+        const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
+          password,
+          email_confirm: true,
+        });
+        if (updErr) {
+          lastSupabaseSyncError = `auth.admin.updateUserById: ${updErr.message}`;
+          return;
+        }
+      } else {
+        lastSupabaseSyncError = `auth.admin.createUser: ${error.message}`;
+        return;
+      }
+    } else {
       lastSupabaseSyncError = `auth.admin.createUser: ${error?.message || 'unknown error'}`;
       return;
     }
-    userId = created.user.id;
   } else {
     const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
       password,

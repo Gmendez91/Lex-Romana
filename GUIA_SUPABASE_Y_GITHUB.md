@@ -83,13 +83,26 @@ git push -u origin main
 
 ---
 
-## Paso 3: Variables de entorno y despliegue en producción
+## Paso 3: Variables de entorno y despliegue en **Vercel** (o Railway / Render)
 
-En tu plataforma de hosting conectada a GitHub (Railway, Render, Fly.io o VPS Node.js 20+), configurá:
+El repositorio ya incluye **`vercel.json`** y **`api/index.ts`** para que puedas desplegar directamente en Vercel conectando tu repositorio de GitHub.
+
+### 3.1. En tu proyecto de Supabase (`kwvtswxrouupfataqmkn`)
+1. Entrá a tu **SQL Editor**: `https://supabase.com/dashboard/project/kwvtswxrouupfataqmkn/sql/new`
+2. Pegá todo el contenido de **`supabase/migrations/001_initial_schema.sql`** y hacé clic en **Run**.
+3. Copiá tus 3 claves en **Project Settings → API** (`https://supabase.com/dashboard/project/kwvtswxrouupfataqmkn/settings/api`):
+   - **Project URL**: `https://kwvtswxrouupfataqmkn.supabase.co`
+   - **anon public**
+   - **service_role secret**
+
+### 3.2. En Vercel (`https://vercel.com/holocaust1`)
+1. Importá el repositorio desde GitHub (**Add New... → Project**).
+2. Dejá **Framework Preset: Vite** (los archivos `vercel.json` y `api/index.ts` ya configuran automáticamente el build a `dist/` y el backend `/api/*`).
+3. En **Settings → Environment Variables**, agregá estas variables para **Production** (y **Preview** si querés):
 
 ```env
-SUPABASE_URL=https://TU-PROYECTO.supabase.co
-VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+SUPABASE_URL=https://kwvtswxrouupfataqmkn.supabase.co
+VITE_SUPABASE_URL=https://kwvtswxrouupfataqmkn.supabase.co
 VITE_SUPABASE_ANON_KEY=tu_clave_anon_public
 SUPABASE_SERVICE_ROLE_KEY=tu_clave_service_role_secreta
 
@@ -101,16 +114,15 @@ SUPERADMIN_PASSWORD=TuContrasenaSeguraDeAlMenos12Caracteres
 YOUTUBE_API_KEY=tu_clave_youtube_data_api_v3
 ```
 
-Comandos de producción:
-- **Build:** `npm run build`
-- **Start:** `npm run start`
-- **Puerto:** `3000` (o `process.env.PORT`)
+4. Hacé clic en **Deploy** (o **Redeploy** si agregaste las variables después del primer build).
+
+> **Nota sobre límite de PDFs en Vercel:** las funciones serverless de Vercel tienen un límite de cuerpo HTTP de **4.5 MB** por solicitud al subir archivos vía `/api/admin/publications`. Si vas a subir PDFs más pesados (hasta 50 MB), conviene alojar el servidor Node en **Railway** o **Render** con `npm run build` y `npm run start`.
 
 ---
 
 ## Paso 4: Comprobar que todo quedó operativo
 
-1. Abrí `/api/health` en tu navegador. Deberías ver `"databaseMode": "supabase"`, `"supabaseConfigured": true`, `"supabaseSchemaReady": true` y `"categoriesCount": 11`.
+1. Abrí `https://TU-DOMINIO.vercel.app/api/health` en tu navegador. Deberías ver `"databaseMode": "supabase"`, `"supabaseConfigured": true`, `"supabaseSchemaReady": true` y `"categoriesCount": 11`.
 2. Entrá a `/admin` e iniciá sesión con `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` (o reclamá la cuenta única si dejaste esas dos variables vacías).
 3. En la pestaña **7. Configuración**, verificá que muestre **Supabase (PostgreSQL + Auth + Storage Privado)**.
 4. Publicá tu primer resumen de libro jurídico con portada y PDF privado para verificar el lector integrado.

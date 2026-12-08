@@ -3,7 +3,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { getSupabaseAdmin } from './supabaseClient.ts';
 
-export const STORAGE_ROOT = path.resolve(process.cwd(), 'storage');
+export const STORAGE_ROOT = process.env.VERCEL
+  ? path.join('/tmp', 'lex_romana_storage')
+  : path.resolve(process.cwd(), 'storage');
 export const COVERS_DIR = path.join(STORAGE_ROOT, 'covers');
 export const PRIVATE_PDFS_DIR = path.join(STORAGE_ROOT, 'private_pdfs');
 
